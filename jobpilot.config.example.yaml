@@ -1,0 +1,48 @@
+# JobPilot configuration. Copy to jobpilot.config.yaml (git-ignored) and fill it in, or run
+#   .venv/bin/python scripts/init_config.py
+# Secrets never go here: OAuth tokens live in var/secrets/, API keys in .env.
+# Values that still look like a placeholder (you@example.com, <...>) count as "not filled in".
+
+gmail:
+  address: you@example.com        # the Gmail account that receives your job emails
+  label: jobpilot                 # only messages with this Gmail label are ever read
+  lookback_days: 7                # how far back each sync looks (1-90)
+  max_messages: 200               # most messages read per sync (1-500)
+
+targets:                          # used by later steps (scoring, reports); free text
+  roles: ["GenAI Lead", "Applied AI Engineer"]
+  locations: ["Remote", "Bengaluru"]
+
+portals:                          # alert emails only: no scraping, no logins
+  linkedin:
+    enabled: true
+    profile_url: https://www.linkedin.com/in/your-profile/
+    sender_addresses: [jobalerts-noreply@linkedin.com, jobs-noreply@linkedin.com]
+    alerts:                       # a checklist for YOU to create on the site; JobPilot cannot
+      - {name: GenAI Lead India, keywords: "generative AI lead", location: India, frequency: daily}
+  naukri:
+    enabled: false
+    profile_url: ""
+    sender_addresses: []          # fill in from a real alert email
+    alerts: []
+  instahyre:
+    enabled: false
+    profile_url: ""
+    sender_addresses: []
+    alerts: []
+  glassdoor:
+    enabled: false
+    profile_url: ""
+    sender_addresses: []
+    alerts: []
+
+watchlist:
+  tracker_path: ""                # optional: path to your Job_Tracker.xlsx
+
+filters:                          # turned into a Gmail filter file by scripts/gmail_filters.py
+  - name: linkedin-job-emails
+    from: [jobalerts-noreply@linkedin.com, jobs-noreply@linkedin.com]
+    options: {never_spam: true}
+  - name: application-confirmations
+    subject_any: ["application received", "thank you for applying", "application successful"]
+    options: {never_spam: true}

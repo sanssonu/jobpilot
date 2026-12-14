@@ -1,6 +1,7 @@
 """Import Job_Tracker.xlsx into the database (safe to rerun).
 
-.venv/bin/python scripts/import_job_tracker.py /path/to/Job_Tracker.xlsx
+.venv/bin/python scripts/import_job_tracker.py [/path/to/Job_Tracker.xlsx]
+(default: watchlist.tracker_path from the config)
 """
 
 import asyncio
@@ -25,6 +26,15 @@ async def main(path: Path) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) > 2:
         raise SystemExit(__doc__)
-    raise SystemExit(asyncio.run(main(Path(sys.argv[1]))))
+    if len(sys.argv) == 2:
+        target = Path(sys.argv[1])
+    else:
+        from jobpilot.config.user_config import load_config
+
+        configured = load_config().watchlist.tracker_path
+        if not configured:
+            raise SystemExit("Pass a path, or set watchlist.tracker_path in the config.")
+        target = Path(configured).expanduser()
+    raise SystemExit(asyncio.run(main(target)))

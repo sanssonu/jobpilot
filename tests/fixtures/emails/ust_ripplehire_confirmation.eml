@@ -1,0 +1,197 @@
+From: UST Talent Acquisition <USTCareers.noreply@ust.com>
+Subject: Job application successful.
+Date: Sun, 06 Dec 2026 14:28:35 +0000
+Reply-To: noreply@ripplehire.com
+To: candidate@example.com
+Message-ID: <ust_ripplehire_confirmation@fixture.invalid>
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html>
+<html lang=3D"en">
+<head>
+  <meta name=3D"viewport" content=3D"width=3Ddevice-width" initial-scale=3D"1=
+.0" user-scalable=3D"yes" />
+  <meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Dutf-8" />
+  <style>
+
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body, table, td, p, a, li {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+
+    a {
+      word-wrap: break-word;
+    }
+
+    p {
+      -webkit-margin-before:0;
+    }
+
+    table td {
+      border-collapse: collapse;
+    }
+
+    table {
+      border-spacing: 0;
+      border-collapse: collapse;
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
+
+    table, td {
+      mso-table-lspace: 0pt;
+      mso-table-rspace: 0pt;
+    }
+    @media only screen and (max-width: 540px) {
+
+      .main{ width:100% !important; min-width: 200px !important; }
+      td.block-text { padding-left: 25px !important; padding-right: 25px !imp=
+ortant; }
+      .block-text h2 { font-size: 20px !important; line-height: 170% !importa=
+nt; }
+      .block-text p { font-size: 16px !important; line-height: 170% !importan=
+t; }
+      .block-text li { font-size: 16px !important; line-height: 170% !importa=
+nt; }
+      .text p { font-size: 16px !important; line-height: 170% !important; }
+      .text h2 { font-size: 20px !important; line-height: 170% !important; }
+      .image img { width:100% !important; height:auto !important;}
+      .image { padding-left: 25px !important; padding-right: 25px !important;=
+ }
+      .button { width:100% !important; float: none; }
+      .textbuttonsimg {width: 65% !important; margin: 0 auto;}
+    }
+
+  </style>
+</head>
+
+<body>
+<table width=3D"100%" border=3D"0" cellspacing=3D"0" cellpadding=3D"0" style=
+=3D"background: #f2f2f2; font-family: Arial, 'Helvetica Neue', Helvetica, san=
+s-serif; font-size: 12px; line-height: 21px; color: #000000;">
+  <tbody>
+  <tr>
+    <td width=3D"100%" id=3D"primary" class=3D"main demo" align=3D"center" va=
+lign=3D"top">
+      <table width=3D"640" class=3D"main" cellspacing=3D"0" cellpadding=3D"0"=
+ border=3D"0" align=3D"center" style=3D"background-color: #ffffff; display: t=
+able;" data-type=3D"image" id=3D"477ff836-eb02-c788-53c4-3d7c8fde3851" data-c=
+olor=3D"true">
+        <tbody>
+        <tr>
+          <td style=3D"background-color:#515258">
+
+            <table align=3D"left" border=3D"0" cellpadding=3D"0" cellspacing=
+=3D"0">
+              <tbody>
+              <tr>
+                <td style=3D"padding: 10px 10px 10px 12px;" height=3D"60">
+                  <img src=3D"https://example.invalid/x" alt=3D"" border=3D"0=
+"><!--${companyImageUrl}${companyLogo}-->
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+      <table width=3D"640" class=3D"main" cellspacing=3D"0" cellpadding=3D"0"=
+ border=3D"0" align=3D"center" style=3D"background-color: #ffffff; display: t=
+able;" data-type=3D"image" id=3D"cdac0562-46b3-32a8-8f82-4c838c5f633e">
+        <tbody>
+        <tr>
+          <td align=3D"center" style=3D"padding: 25px 0px;" class=3D"image">
+            <div style=3D"font-weight:bold;margin: 0px 0px 10px; font-family:=
+ Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 18px; line-height=
+: 25px; outline: none;" class=3D"textFix">Hi Test Candidate,</div>
+            <div style=3D"color:#343b90;font-weight:bold;margin: 0px 0px 10px=
+; font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 22p=
+x; line-height: 25px; outline: none;" class=3D"textFix">Your job application =
+is confirmed!</div>
+            <div style=3D"font-weight:bold;margin: 0px 0px 10px; font-family:=
+ Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 18px; line-height=
+: 25px; outline: none;" class=3D"textFix">Application Id: RH1234567</div>
+            <div style=3D"margin: 25px 0px 15px 0px;"><img class=3D"" border=
+=3D"0" align=3D"one_image" style=3D"display: block; width: 20%;" alt=3D"" src=
+=3D"https://example.invalid/x" data-maxwidth=3D"640" id=3D"350a54e1-f89d-1630=
+-7837-33d3377b7acc" tabindex=3D"0" /></div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <table width=3D"640" class=3D"main" cellspacing=3D"0" cellpadding=3D"0"=
+ border=3D"0" style=3D"background-color: #ffffff; display: table;" align=3D"c=
+enter" data-type=3D"text-block" data-color=3D"true">
+        <tbody>
+        <tr>
+          <td class=3D"block-text" data-clonable=3D"true" align=3D"left" styl=
+e=3D"padding: 25px 60px;background-color: #f7f7f7;">
+            <div style=3D"margin: 0px 0px 10px; font-family: Arial, 'Helvetic=
+a Neue', Helvetica, sans-serif; font-size: 12px; line-height: 16px; outline: =
+none;" class=3D"textFix">
+              <div style=3D"text-align: center;margin: 0px 0px 10px;"><span s=
+tyle=3D"font-size: 16px; font-family: arial, helvetica, sans-serif; line-heig=
+ht: 24px; color: #333333;">We have received your application for the position=
+ of AI Engineer + Data Scientist- Lead at UST
+</span></div>
+              <div style=3D"text-align: center;"><span style=3D"font-size: 16=
+px; font-family: arial, helvetica, sans-serif; line-height: 24px; color: #333=
+333;"><a href=3D"https://example.invalid/x" >Click here</a> to view UST candi=
+date data privacy notice.</span></div>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+
+      <table width=3D"640" class=3D"main" cellspacing=3D"0" cellpadding=3D"0"=
+ border=3D"0" style=3D"background-color: #f2f2f2; display: table;" align=3D"c=
+enter" data-type=3D"text-block" data-color=3D"true" id=3D"a9afc64f-9d01-8a6e-=
+d28a-14a216204964">
+        <tbody>
+        <tr>
+          <td class=3D"block-text" data-clonable=3D"true" align=3D"left" styl=
+e=3D"padding: 0px 50px;">
+            <div style=3D"margin: 0px 0px 10px; font-family: Arial, 'Helvetic=
+a Neue', Helvetica, sans-serif; font-size: 12px; line-height: 16px; outline: =
+none;" class=3D"textFix">
+              <div style=3D"text-align: center;">&nbsp;</div>
+              <div style=3D"text-align: center;"><span style=3D"font-size: 12=
+px;"><strong><span style=3D"font-family: arial, helvetica, sans-serif; color:=
+ #808080;">Powered by RippleHire&nbsp;</span></strong></span></div>
+              <div style=3D"text-align: center;">&nbsp;</div>
+             =20
+              <div style=3D"text-align: center;"><span style=3D"font-size: 12=
+px;"><span style=3D"color: #808080; font-family: arial, helvetica, sans-serif=
+;">Disclaimer: Information transmitted by this e-mail is proprietary to UST, =
+its associated companies and or its customers and is intended for use only by=
+ the individual or entity to which it is addressed and may contain informatio=
+n that is privileged, confidential or exempt from disclosure under applicable=
+ law. If you are not the intended recipent or it appears that this mail has b=
+een forwarded to you without proper authority, you are notified that any use =
+or dissemination of this information in any manner is strictly prohibited in =
+such cases, please notify us immediately at support@ripplehire.com and delete=
+ this mail from your records.</span></span></div>
+             =20
+                <div style=3D"text-align: center;">&nbsp;</div>
+
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </td>
+  </tr>
+  </tbody>
+</table>
+</body>
+</html>

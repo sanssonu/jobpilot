@@ -7,6 +7,8 @@ __pycache__/
 var/
 *.xlsx
 *.eml
+!tests/fixtures/emails/*.eml
+jobpilot.config.yaml
 *.pdf
 *.egg-info/
 .DS_Store

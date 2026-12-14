@@ -1,20 +1,36 @@
 """The MCP server. Tools are thin: they validate input and delegate to services."""
 
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Any
 
+import httpx
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from jobpilot.config.settings import get_settings
+from jobpilot.config.setup import setup_status as _setup_status
+from jobpilot.config.user_config import SetupNeeded, require_config
 from jobpilot.db.session import make_engine, make_session_factory
+from jobpilot.mail.gmail import GmailReader, MailError
+from jobpilot.mail.sync import sync_mailbox
 from jobpilot.mcp_server import workbench
 from jobpilot.mcp_server.health import health as _health
 
 mcp = MCPServer("jobpilot")
 
 
+def _need_setup():
+    """A fresh fork gets a readable "set up first" message, not a database error."""
+    try:
+        return require_config()
+    except SetupNeeded as exc:
+        raise ToolError(str(exc)) from None
+
+
 async def _run(work: Callable[[Any], Awaitable[Any]], write: bool = False) -> Any:
     """Run one tool call in its own session; commit only the tools that change something."""
+    _need_setup()
     engine = make_engine()
     try:
         async with make_session_factory(engine)() as session:
@@ -30,6 +46,14 @@ async def _run(work: Callable[[Any], Awaitable[Any]], write: bool = False) -> An
 async def health() -> dict:
     """Return the JobPilot version and whether the database is reachable."""
     return await _health(get_settings())
+
+
+@mcp.tool()
+async def setup_status() -> dict:
+    """What is still to do before JobPilot works: config, database, Gmail, filters, alerts."""
+    settings = get_settings()
+    db = (await _health(settings))["database"]["status"] == "ok"
+    return _setup_status(settings, db)
 
 
 @mcp.tool()
@@ -72,3 +96,29 @@ async def attach_job_link(item_id: str, url: str) -> dict:
 async def dismiss_review_item(item_id: str, reason: str = "") -> dict:
     """The user dismisses a review item that needs no action."""
     return await _run(lambda s: workbench.dismiss_review_item(s, item_id, reason), write=True)
+
+
+@mcp.tool()
+async def sync_mail(days: int | None = None) -> dict:
+    """Read new job emails from the user's labelled Gmail (read-only) and ingest them."""
+    cfg = get_settings()
+    gmail = _need_setup().gmail
+    async with httpx.AsyncClient(timeout=30) as http:
+        reader = GmailReader(Path(cfg.gmail_token_path), http)
+        try:
+            report = await _run(
+                lambda s: sync_mailbox(
+                    s, reader, label=gmail.label, days=days or gmail.lookback_days,
+                    limit=gmail.max_messages,
+                ),
+                write=True,
+            )  # fmt: skip
+        except MailError as exc:
+            return {"ok": False, "error": exc.code, "hint": str(exc)}
+    summary = {k: v for k, v in vars(report).items() if isinstance(v, int) and v}
+    return {
+        "ok": True,
+        **summary,
+        "not_ingested": report.not_ingested[:10],
+        "failed": report.failed[:10],
+    }

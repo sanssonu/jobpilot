@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     source_request_timeout_seconds: float = Field(20, gt=0)
     source_max_redirects: int = Field(8, ge=0, le=20)
     source_max_retries: int = Field(3, ge=0, le=10)
+    config_path: str = ""  # default: jobpilot.config.yaml at the repo root
+    gmail_token_path: str = "./var/secrets/gmail_token.json"
+    gmail_client_secret_path: str = "./var/secrets/gmail_client.json"
     log_level: str = "INFO"
 
 

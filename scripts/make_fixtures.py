@@ -31,18 +31,29 @@ NAMES = {  # a stable fixture name per real email, keyed by template / subject
     "job at KPMG India": "linkedin_alert_single",
     "KPMG India’s Generative AI": "linkedin_alert_batch",
 }
+PRIVATE_TERMS = ROOT / "var" / "private_terms.txt"  # git-ignored: YOUR name, address, contacts
 TEXT_REPLACEMENTS = [
-    (re.compile(r"Sonakshi Bhardwaj", re.I), "Test Candidate"),
-    (re.compile(r"Sonakshi", re.I), "Test"),
     (re.compile(r"[\w.+-]+@gmail\.com", re.I), "candidate@example.com"),
-    (re.compile(r"Shubhangi Gupta"), "Connection Name"),
-    (re.compile(r"Claude Code Delhi Organiser"), "Connection Headline"),
-    (re.compile(r"RH7264815"), "RH1234567"),
     (
         re.compile(r"This email was intended for .*?\)", re.S),
         "This email was intended for Test Candidate (Test Headline)",
     ),
 ]
+
+
+def private_replacements() -> list[tuple[re.Pattern, str]]:
+    """Lines of ``regex => replacement`` from var/private_terms.txt, so no personal string is
+    ever written into the repository. Create the file before running this script."""
+    if not PRIVATE_TERMS.exists():
+        raise SystemExit(f"Create {PRIVATE_TERMS} first: one 'regex => replacement' per line.")
+    out = []
+    for line in PRIVATE_TERMS.read_text().splitlines():
+        if "=>" in line and not line.lstrip().startswith("#"):
+            pattern, repl = (x.strip() for x in line.split("=>", 1))
+            out.append((re.compile(pattern, re.I), repl))
+    return out
+
+
 _ids: dict[str, str] = {}
 
 
@@ -68,7 +79,7 @@ def _scrub_url(url: str) -> str:
 
 def scrub(text: str) -> str:
     text = re.sub(r"https?://[^\s>\"')]+", lambda m: _scrub_url(m.group(0)), text)
-    for pattern, repl in TEXT_REPLACEMENTS:
+    for pattern, repl in [*private_replacements(), *TEXT_REPLACEMENTS]:
         text = pattern.sub(repl, text)
     return text
 

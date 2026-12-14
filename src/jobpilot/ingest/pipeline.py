@@ -119,21 +119,25 @@ def _count(report: IngestReport, out: applications.Outcome) -> None:
     report.review_items += out.review_items
 
 
-async def ingest_folder(session: AsyncSession, folder: Path) -> IngestReport:
-    """Ingest every .eml in a folder, oldest first. One failing email never stops the rest."""
+async def ingest_messages(session: AsyncSession, items: list[tuple[str, bytes]]) -> IngestReport:
+    """Ingest (name, raw message) pairs, oldest first. One bad email never stops the rest."""
     report = IngestReport()
-    files = sorted(folder.glob("*.eml"))
-    stamped = []
-    for path in files:
-        raw = path.read_bytes()
-        stamped.append(
-            (parse_email(raw).received_at or datetime.min.replace(tzinfo=UTC), path, raw)
-        )
-    for _, path, raw in sorted(stamped, key=lambda x: x[0]):
+    stamped = [
+        (parse_email(raw).received_at or datetime.min.replace(tzinfo=UTC), name, raw)
+        for name, raw in items
+    ]
+    for _, name, raw in sorted(stamped, key=lambda x: x[0]):
         try:
             async with session.begin_nested():
-                await ingest_email(session, raw, report, path.name)
+                await ingest_email(session, raw, report, name)
             await session.commit()
-        except Exception as exc:  # recorded, never raised: the folder import must finish
-            report.failed.append(f"{path.name}: {type(exc).__name__}: {exc}"[:200])
+        except Exception as exc:  # recorded, never raised: the whole batch must finish
+            report.failed.append(f"{name}: {type(exc).__name__}: {exc}"[:200])
     return report
+
+
+async def ingest_folder(session: AsyncSession, folder: Path) -> IngestReport:
+    """Ingest every .eml in a folder."""
+    return await ingest_messages(
+        session, [(p.name, p.read_bytes()) for p in sorted(folder.glob("*.eml"))]
+    )
