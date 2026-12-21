@@ -20,12 +20,12 @@ def cfg(*filters: dict) -> UserConfig:
 
 def test_the_template_produces_the_expected_filters():
     entries = props(build_filters_xml(load_config(REPO_ROOT / EXAMPLE_NAME)))
-    assert len(entries) == 2
+    assert len(entries) == 3
     first = entries[0]
-    assert first["from"] == "jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com"
+    assert first["from"].startswith("jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com")
     assert first["label"] == "jobpilot" and first["shouldNeverSpam"] == "true"
     assert "shouldArchive" not in first  # options that are off are not written
-    assert entries[1]["hasTheWord"].startswith('subject:("application received" OR')
+    assert entries[2]["hasTheWord"].startswith('subject:("application received" OR')
 
 
 def test_label_override_and_options():

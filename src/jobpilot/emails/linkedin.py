@@ -176,3 +176,36 @@ def applied_date(text: str) -> date | None:
         return datetime.strptime(m.group(1), "%B %d, %Y").date()
     except ValueError:
         return None
+
+
+_INMAIL_JOB = re.compile(
+    r"opportunity (?:with|at) (?P<company>[^\[\n]{2,80}?)\s*(?:\[[^\]]*\])?\s*"
+    r"for the (?:role|position) of (?P<title>[^\n\[]{3,120}?)\.?\s*"
+    r"\[https?://(?:www\.)?linkedin\.com/(?:comm/)?jobs/view/(?P<id>\d+)",
+    re.I,
+)
+_INMAIL_PLACE = re.compile(
+    r"(?:role|position) (?:is )?based in (?P<place>[A-Z][\w ,]{2,60}?)\.", re.I
+)
+_INMAIL_MODE = re.compile(r"\b(hybrid|remote|on-?site)\b", re.I)
+
+
+def read_recruiter_message(text: str) -> JobCard | None:
+    """The one job a recruiter's InMail is about. Only the job is read: the recruiter's name and
+    the free-text pitch are never stored, and nothing in the message is acted on."""
+    m = _INMAIL_JOB.search(" ".join(text.split()))
+    if m is None:
+        return None
+    job_id, url = canonical_job_url(f"https://www.linkedin.com/jobs/view/{m.group('id')}/")
+    place = _INMAIL_PLACE.search(" ".join(text.split()))
+    mode = _INMAIL_MODE.search(" ".join(text.split()))
+    return JobCard(
+        title=clean(m.group("title"))[:200],
+        company=clean(m.group("company"))[:200],
+        location=clean(place.group("place"))[:200] if place else "",
+        work_mode={"hybrid": WorkMode.HYBRID, "remote": WorkMode.REMOTE}.get(
+            mode.group(1).lower() if mode else "", WorkMode.ONSITE if mode else WorkMode.UNKNOWN
+        ),
+        external_job_id=job_id,
+        job_url=url,
+    )

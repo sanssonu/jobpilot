@@ -16,23 +16,20 @@ targets:                          # used by later steps (scoring, reports); free
 portals:                          # alert emails only: no scraping, no logins
   linkedin:
     enabled: true
-    profile_url: https://www.linkedin.com/in/your-profile/
-    sender_addresses: [jobalerts-noreply@linkedin.com, jobs-noreply@linkedin.com]
+    profile_url: https://www.linkedin.com/in/your-profile/   # optional: only portals with personal URLs
+    sender_addresses: [jobalerts-noreply@linkedin.com, jobs-noreply@linkedin.com, inmail-hit-reply@linkedin.com]
     alerts:                       # a checklist for YOU to create on the site; JobPilot cannot
       - {name: GenAI Lead India, keywords: "generative AI lead", location: India, frequency: daily}
   naukri:
     enabled: false
-    profile_url: ""
     sender_addresses: []          # fill in from a real alert email
     alerts: []
   instahyre:
-    enabled: false
-    profile_url: ""
-    sender_addresses: []
+    enabled: true
+    sender_addresses: [noreply@instahyre.com]
     alerts: []
   glassdoor:
     enabled: false
-    profile_url: ""
     sender_addresses: []
     alerts: []
 
@@ -41,8 +38,11 @@ watchlist:
 
 filters:                          # turned into a Gmail filter file by scripts/gmail_filters.py
   - name: linkedin-job-emails
-    from: [jobalerts-noreply@linkedin.com, jobs-noreply@linkedin.com]
+    from: [jobalerts-noreply@linkedin.com, jobs-noreply@linkedin.com, inmail-hit-reply@linkedin.com]
+    options: {never_spam: true}
+  - name: instahyre-emails
+    from: [noreply@instahyre.com]
     options: {never_spam: true}
   - name: application-confirmations
-    subject_any: ["application received", "thank you for applying", "application successful"]
+    subject_any: ["application received", "thank you for applying", "thank you for your application", "application successful"]
     options: {never_spam: true}

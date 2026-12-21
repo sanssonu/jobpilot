@@ -3,6 +3,7 @@ far more stable than subject wording; external confirmations are recognised by t
 
 from __future__ import annotations
 
+import re
 from email.message import EmailMessage
 from email.utils import parseaddr
 
@@ -26,6 +27,8 @@ def classify(msg: EmailMessage) -> tuple[EmailKind, list[Incident]]:
             return EmailKind.UNKNOWN, [
                 Incident(code=IncidentCode.SENDER_MISMATCH, detail=f"sender {sender_domain}")
             ]
+        if template.startswith("email_hire_inmail"):
+            return EmailKind.LINKEDIN_RECRUITER_MESSAGE, []
         kind = _LINKEDIN_TEMPLATES.get(template)
         if kind is not None:
             return kind, []
@@ -34,6 +37,12 @@ def classify(msg: EmailMessage) -> tuple[EmailKind, list[Incident]]:
         ]
 
     subject, text = str(msg.get("Subject", "")), body_text(msg)
+    if sender_domain == "instahyre.com":
+        if re.search(r"viewed your resume", f"{subject} {text[:600]}", re.I):
+            return EmailKind.INSTAHYRE_RESUME_VIEWED, []
+        return EmailKind.UNKNOWN, [
+            Incident(code=IncidentCode.UNHANDLED_TEMPLATE, detail="instahyre: unknown email")
+        ]
     if is_rejection(subject, text):
         return EmailKind.UNKNOWN, [Incident(code=IncidentCode.STATUS_UPDATE_NOT_SUPPORTED)]
     if is_confirmation(subject, text):

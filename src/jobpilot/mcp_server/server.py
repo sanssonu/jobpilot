@@ -16,6 +16,8 @@ from jobpilot.mail.gmail import GmailReader, MailError
 from jobpilot.mail.sync import sync_mailbox
 from jobpilot.mcp_server import workbench
 from jobpilot.mcp_server.health import health as _health
+from jobpilot.sources import service as sources
+from jobpilot.sources.fetch import make_client
 
 mcp = MCPServer("jobpilot")
 
@@ -122,3 +124,21 @@ async def sync_mail(days: int | None = None) -> dict:
         "not_ingested": report.not_ingested[:10],
         "failed": report.failed[:10],
     }
+
+
+@mcp.tool()
+async def list_sources() -> dict:
+    """ATS boards being read, and boards found but on hold (waiting for the user to confirm)."""
+
+    async def work(s):
+        return {"active": await sources.list_sources(s), "on_hold": await sources.held_mappings(s)}
+
+    return await _run(work)
+
+
+@mcp.tool()
+async def sync_sources(only: str | None = None) -> list[dict]:
+    """Read every active ATS board (public job-board APIs); `only` filters by name."""
+    async with make_client() as client:
+        lines = await _run(lambda s: sources.sync_all(s, client, only), write=True)
+    return [vars(ln) for ln in lines]

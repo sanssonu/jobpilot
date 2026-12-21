@@ -11,9 +11,12 @@ from jobpilot.db.models import Job, JobSource, JobSourceObservation
 from jobpilot.emails.models import JobCard
 from jobpilot.ingest.companies import resolve_company
 
+_ROMAN = {"ii": "2", "iii": "3", "iv": "4"}  # "SDE III" and "SDE-3" are the same level
+
 
 def normalize_title(title: str) -> str:
-    return re.sub(r"[^a-z0-9+#]+", " ", title.lower()).strip()
+    words = re.sub(r"[^a-z0-9+#]+", " ", title.lower()).split()
+    return " ".join(_ROMAN.get(w, w) for w in words)
 
 
 @dataclass

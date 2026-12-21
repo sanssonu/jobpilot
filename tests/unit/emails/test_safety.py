@@ -95,7 +95,7 @@ def test_injection_in_a_job_title_stays_inside_the_field():
     assert len(p.cards) == 1 and p.cards[0].external_job_id == "123456789"
     assert set(p.model_dump()) == {  # nothing but the declared schema comes out
         "kind", "message_id", "received_at", "sender", "subject", "cards", "similar_cards",
-        "applied_on", "confirmation", "incidents",
+        "applied_on", "confirmation", "signal", "incidents",
     }  # fmt: skip
 
 

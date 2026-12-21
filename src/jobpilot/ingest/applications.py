@@ -140,7 +140,7 @@ async def _unapplied_jobs(session: AsyncSession, company_id) -> list[Job]:
 
 
 def _score(title: str, job: Job) -> float:
-    return fuzz.token_sort_ratio(normalize_title(title), job.canonical_title)
+    return fuzz.token_sort_ratio(normalize_title(title), normalize_title(job.original_title))
 
 
 async def match_confirmation(session: AsyncSession, company_id, title: str | None) -> Match:
@@ -163,6 +163,15 @@ async def match_confirmation(session: AsyncSession, company_id, title: str | Non
         if scored[0][0] - runner_up >= MARGIN:
             return Match("HIGH", scored[0][1], info, f"title matches ({round(scored[0][0])})")
         return Match("LOW", None, info, "two jobs match the title about equally")
+    # a shortened title ("SDE - III, LLM" for "SDE-3, LLM Engineer"): never linked on its own
+    inside = [
+        j for _, j in scored
+        if fuzz.token_set_ratio(normalize_title(title), normalize_title(j.original_title)) >= 95
+    ]  # fmt: skip
+    if len(inside) == 1:
+        return Match(
+            "MEDIUM", inside[0], info, "the email's title is contained in this job's title"
+        )
     return Match("LOW", None, info, "no job seen at this company with that title yet")
 
 

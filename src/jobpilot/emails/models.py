@@ -10,6 +10,8 @@ class EmailKind(StrEnum):
     LINKEDIN_JOB_ALERT = "LINKEDIN_JOB_ALERT"
     LINKEDIN_SAVED_JOB = "LINKEDIN_SAVED_JOB"
     LINKEDIN_APPLICATION_CONFIRMATION = "LINKEDIN_APPLICATION_CONFIRMATION"
+    LINKEDIN_RECRUITER_MESSAGE = "LINKEDIN_RECRUITER_MESSAGE"  # an InMail that names one job
+    INSTAHYRE_RESUME_VIEWED = "INSTAHYRE_RESUME_VIEWED"  # a signal, not a job
     LINKEDIN_OTHER = "LINKEDIN_OTHER"  # a LinkedIn email whose template is not handled yet
     EXTERNAL_CONFIRMATION = "EXTERNAL_CONFIRMATION"  # a company / ATS "application received"
     UNKNOWN = "UNKNOWN"
@@ -75,4 +77,5 @@ class ParsedEmail(BaseModel):
     similar_cards: list[JobCard] = Field(default_factory=list)  # "similar jobs": ignored by default
     applied_on: date | None = None
     confirmation: ExternalConfirmation | None = None
+    signal: dict | None = None  # portal notifications that are not jobs (counts, role only)
     incidents: list[Incident] = Field(default_factory=list)

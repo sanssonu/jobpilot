@@ -38,6 +38,11 @@ _POSITION = re.compile(
     rf"position of (.{{3,160}}?) at ([^.!\n]{{2,80}}?)(?=\s+(?:{_SENTENCE_START})\b|[.!\n]|$)",
     re.I,
 )
+_POSITION_AT = re.compile(
+    rf"(?:application|applying) for the (.{{3,120}}?) (?:position|role) at "
+    rf"((?:[^.!\n]|\.(?=\w)){{2,80}}?)(?=\s+(?:{_SENTENCE_START})\b|\.(?!\w)|[!\n]|$)",
+    re.I,
+)
 _SUBJECT_COMPANY = re.compile(
     r"application (?:to|with|at|for) (?:the )?(.{2,60}?)(?: group| team| careers)?$", re.I
 )
@@ -134,7 +139,7 @@ def extract(msg: EmailMessage) -> ExternalConfirmation:
         out.application_id = clean(m.group(1))
 
     company: tuple[str, str] | None = None
-    if (m := _POSITION.search(text)) is not None:
+    if (m := _POSITION.search(text) or _POSITION_AT.search(text)) is not None:
         out.title = clean(m.group(1))
         company = (clean(m.group(2)), "body")
     elif (m := _SUBJECT_COMPANY.search(subject)) is not None:

@@ -18,6 +18,8 @@ HANDLED = {
     EmailKind.LINKEDIN_JOB_ALERT,
     EmailKind.LINKEDIN_SAVED_JOB,
     EmailKind.LINKEDIN_APPLICATION_CONFIRMATION,
+    EmailKind.LINKEDIN_RECRUITER_MESSAGE,
+    EmailKind.INSTAHYRE_RESUME_VIEWED,
     EmailKind.EXTERNAL_CONFIRMATION,
 }
 
@@ -39,6 +41,7 @@ class IngestReport:
     companies_created: int = 0
     review_items: int = 0
     duplicates: int = 0
+    signals: int = 0
 
 
 def _message_id(parsed: ParsedEmail, raw: bytes) -> str:
@@ -60,9 +63,19 @@ async def ingest_email(
         return
     seen_at = parsed.received_at or datetime.now(UTC)
 
-    if parsed.kind in (EmailKind.LINKEDIN_JOB_ALERT, EmailKind.LINKEDIN_SAVED_JOB):
+    if parsed.kind == EmailKind.INSTAHYRE_RESUME_VIEWED:
+        report.signals += 1
+
+    elif parsed.kind in (
+        EmailKind.LINKEDIN_JOB_ALERT,
+        EmailKind.LINKEDIN_SAVED_JOB,
+        EmailKind.LINKEDIN_RECRUITER_MESSAGE,
+    ):
         source = await jobs.portal_source(session, "LinkedIn")
-        origin = "saved" if parsed.kind == EmailKind.LINKEDIN_SAVED_JOB else "alert"
+        origin = {
+            EmailKind.LINKEDIN_SAVED_JOB: "saved",
+            EmailKind.LINKEDIN_RECRUITER_MESSAGE: "recruiter",
+        }.get(parsed.kind, "alert")
         for card in parsed.cards:
             res = await jobs.upsert_card(
                 session, card, source=source, origin=origin, message_id=mid, seen_at=seen_at
@@ -105,7 +118,11 @@ async def ingest_email(
             message_id=mid,
             kind=parsed.kind.value,
             received_at=parsed.received_at,
-            summary={"subject": parsed.subject, "cards": len(parsed.cards)},
+            summary={
+                "subject": parsed.subject,
+                "cards": len(parsed.cards),
+                **({"signal": parsed.signal} if parsed.signal else {}),
+            },
         )
     )
     report.ingested += 1

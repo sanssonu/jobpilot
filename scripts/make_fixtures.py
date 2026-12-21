@@ -25,6 +25,9 @@ INBOX, OUT = ROOT / "var" / "inbox", ROOT / "tests" / "fixtures" / "emails"
 NAMES = {  # a stable fixture name per real email, keyed by template / subject
     "email_jobs_saved_job_reminder_01": "linkedin_saved_job",
     "email_application_confirmation_with_nba_01": "linkedin_application_confirmation",
+    "email_hire_inmail_initial_single_01": "linkedin_recruiter_message",
+    "Thank You for Your Application": "qure_confirmation",
+    "resume was viewed": "instahyre_resume_viewed",
     "Job application successful.": "ust_ripplehire_confirmation",
     "Your application to the D. E. Shaw group": "deshaw_confirmation",
     "Bridgestone": "linkedin_alert_ai_engineer",
@@ -78,7 +81,7 @@ def _scrub_url(url: str) -> str:
 
 
 def scrub(text: str) -> str:
-    text = re.sub(r"https?://[^\s>\"')]+", lambda m: _scrub_url(m.group(0)), text)
+    text = re.sub(r"https?://[^\s>\"')\]]+", lambda m: _scrub_url(m.group(0)), text)
     for pattern, repl in [*private_replacements(), *TEXT_REPLACEMENTS]:
         text = pattern.sub(repl, text)
     return text

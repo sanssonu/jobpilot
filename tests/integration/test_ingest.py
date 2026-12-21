@@ -266,3 +266,33 @@ async def test_attach_job_link_rejects_other_urls(ready):
     item = await ready.scalar(select(ReviewItem).where(ReviewItem.kind == "CONFIRM_MATCH"))
     with pytest.raises(ValueError, match="LinkedIn job link"):
         await review.attach_job_link(ready, item.item_id, "https://evil.example/jobs/view/1/")
+
+
+async def test_recruiter_message_creates_a_job_that_a_later_confirmation_can_match(ready):
+    r1 = await ingest(ready, fx("linkedin_recruiter_message"))
+    assert r1.ingested == 1 and r1.jobs_created == 1
+    job = await ready.scalar(select(Job).where(Job.original_title == "SDE-3, LLM Engineer"))
+    obs = await ready.scalar(
+        select(JobSourceObservation).where(JobSourceObservation.job_id == job.job_id)
+    )
+    assert obs.origin == "recruiter" and obs.external_job_id == "4499597316"
+    again = await ingest(ready, fx("linkedin_recruiter_message"))
+    assert again.already_done == 1 and again.jobs_created == 0
+
+    await ingest(ready, fx("qure_confirmation"))
+    item = await ready.scalar(select(ReviewItem).where(ReviewItem.kind == "CONFIRM_MATCH"))
+    assert item.payload["level"] == "MEDIUM"  # a shortened title is offered, never auto-linked
+    assert item.payload["candidates"][0]["job_id"] == str(job.job_id)
+    app = await review.confirm_match(ready, item.item_id, job.job_id)
+    assert app.job_id == job.job_id and app.verification_level == "MANUAL"
+
+
+async def test_instahyre_signal_is_recorded_but_creates_no_job_or_application(ready):
+    before = (await count(ready, Job), await count(ready, Application))
+    report = await ingest(ready, fx("instahyre_resume_viewed"))
+    assert report.signals == 1 and report.ingested == 1
+    assert (await count(ready, Job), await count(ready, Application)) == before
+    row = await ready.scalar(
+        select(ProcessedEmail).where(ProcessedEmail.kind == "INSTAHYRE_RESUME_VIEWED")
+    )
+    assert row.summary["signal"]["role"].startswith("Lead Technical")

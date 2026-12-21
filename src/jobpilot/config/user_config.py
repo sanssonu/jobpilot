@@ -65,7 +65,7 @@ class PortalAlert(_Strict):
 
 class PortalConfig(_Strict):
     enabled: bool = False
-    profile_url: str = ""
+    profile_url: str = ""  # optional; Naukri, Instahyre and Glassdoor have no personal URL
     sender_addresses: list[str] = []
     alerts: list[PortalAlert] = []
 

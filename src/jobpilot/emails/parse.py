@@ -3,9 +3,9 @@ from __future__ import annotations
 from email.message import EmailMessage
 from pathlib import Path
 
-from jobpilot.emails import confirmation, linkedin
+from jobpilot.emails import confirmation, instahyre, linkedin
 from jobpilot.emails.classify import classify
-from jobpilot.emails.loader import load, plain_text, received_at
+from jobpilot.emails.loader import body_text, load, plain_text, received_at
 from jobpilot.emails.models import EmailKind, Incident, IncidentCode, ParsedEmail
 from jobpilot.emails.text import clean
 
@@ -50,6 +50,16 @@ def parse_email(
             parsed.incidents.append(
                 Incident(code=IncidentCode.SCHEMA_CHANGED, detail="no job cards could be read")
             )
+    elif kind == EmailKind.LINKEDIN_RECRUITER_MESSAGE:
+        card = linkedin.read_recruiter_message(plain_text(msg))
+        if card is None:
+            parsed.incidents.append(
+                Incident(code=IncidentCode.SCHEMA_CHANGED, detail="no job in the recruiter message")
+            )
+        else:
+            parsed.cards = [card]
+    elif kind == EmailKind.INSTAHYRE_RESUME_VIEWED:
+        parsed.signal = instahyre.read_resume_viewed(body_text(msg))
     elif kind == EmailKind.EXTERNAL_CONFIRMATION:
         parsed.confirmation = confirmation.extract(msg)
     return parsed
